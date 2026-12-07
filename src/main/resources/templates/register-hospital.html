@@ -1,36 +1,40 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>Register hospital</title></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B3123A">
+<title>Register a hospital — BloodLink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z' fill='%23B3123A'/%3E%3C/svg%3E">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1>Register a hospital</h1>
-<form th:action="@{/register/hospital}" th:object="${form}" method="post">
-    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-    <label>Hospital name <input type="text" th:field="*{hospitalName}"/></label>
-    <p th:if="${#fields.hasErrors('hospitalName')}" th:errors="*{hospitalName}"></p>
-    <label>Address <input type="text" th:field="*{address}"/></label>
-    <p th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></p>
-    <label>City <input type="text" th:field="*{city}"/></label>
-    <p th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p>
-    <label>Phone <input type="text" th:field="*{phone}"/></label>
-    <p th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
-    <label>Contact name <input type="text" th:field="*{fullName}"/></label>
-    <p th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
-    <label>Email <input type="text" th:field="*{email}"/></label>
-    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-    <label>Password <input type="password" th:field="*{password}"/></label>
-    <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
-    <p>Your location is used to find the nearest donors and requests.
-        <button type="button" id="use-location">Use my current location</button>
-        <span id="location-status"></span></p>
-    <label>Latitude <input type="number" step="any" th:field="*{latitude}"/></label>
-    <p th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p>
-    <label>Longitude <input type="number" step="any" th:field="*{longitude}"/></label>
-    <p th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p>
-    <button type="submit">Create hospital account</button>
-</form>
+<main id="main">
+<section class="page-hero"><div class="container narrow"><p class="eyebrow">Hospital registration</p><h1 class="page-title">Bring your care team online.</h1><p>Register once, complete verification, and send targeted requests to eligible donors across your city.</p></div></section>
+<section class="section-tight"><div class="container narrow">
+<form class="surface form-card" th:action="@{/register/hospital}" th:object="${form}" method="post">
+<fieldset class="form-section"><legend>01 / Facility</legend><div class="form-grid two">
+<div class="field"><label for="hospitalName">Hospital name</label><input id="hospitalName" type="text" th:field="*{hospitalName}" required aria-describedby="hospitalName-error"><p class="error-slot" id="hospitalName-error" role="alert" th:if="${#fields.hasErrors('hospitalName')}" th:errors="*{hospitalName}"></p></div>
+<div class="field"><label for="phone">Hospital phone</label><input id="phone" type="tel" th:field="*{phone}" required minlength="7" maxlength="15" pattern="[0-9+\- ]{7,15}" autocomplete="tel" aria-describedby="phone-help phone-error"><p class="help" id="phone-help">Use 7 to 15 characters: digits, spaces, + or -.</p><p class="error-slot" id="phone-error" role="alert" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p></div>
+<div class="field"><label for="address">Street address</label><input id="address" type="text" th:field="*{address}" required autocomplete="street-address" aria-describedby="address-error"><p class="error-slot" id="address-error" role="alert" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></p></div>
+<div class="field"><label for="city">City</label><input id="city" type="text" th:field="*{city}" list="cities" required autocomplete="address-level2" aria-describedby="city-help city-error"><datalist id="cities"><option value="Lahore"><option value="Karachi"><option value="Islamabad"></datalist><p class="help" id="city-help">Service is currently available in these cities.</p><p class="error-slot" id="city-error" role="alert" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p></div>
+</div></fieldset>
+<fieldset class="form-section"><legend>02 / Primary contact</legend><div class="form-grid two">
+<div class="field"><label for="fullName">Contact full name</label><input id="fullName" type="text" th:field="*{fullName}" required autocomplete="name" aria-describedby="fullName-error"><p class="error-slot" id="fullName-error" role="alert" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p></div>
+<div class="field"><label for="email">Email address</label><input id="email" type="email" th:field="*{email}" required autocomplete="email" aria-describedby="email-help email-error"><p class="help" id="email-help">Used for verification and request updates.</p><p class="error-slot" id="email-error" role="alert" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" th:field="*{password}" required minlength="8" autocomplete="new-password" aria-describedby="password-help password-error"><p class="help" id="password-help">Use 8 or more characters.</p><p class="error-slot" id="password-error" role="alert" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p></div>
+</div></fieldset>
+<fieldset class="form-section"><legend>03 / Dispatch location</legend><div class="form-grid two">
+<div class="field"><label for="latitude">Latitude</label><input id="latitude" type="number" th:field="*{latitude}" step="any" min="-90" max="90" inputmode="decimal" required aria-describedby="latitude-help latitude-error"><p class="help" id="latitude-help">Example: 31.5204. Between -90 and 90.</p><p class="error-slot" id="latitude-error" role="alert" th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p></div><div class="field"><label for="longitude">Longitude</label><input id="longitude" type="number" th:field="*{longitude}" step="any" min="-180" max="180" inputmode="decimal" required aria-describedby="longitude-help longitude-error"><p class="help" id="longitude-help">Example: 74.3587. Between -180 and 180.</p><p class="error-slot" id="longitude-error" role="alert" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p></div>
+<div class="field full"><div class="location-row"><button class="button secondary" type="button" id="use-location">Use my current location</button><span class="location-status" id="location-status" role="status">You can also type the numbers yourself.</span></div></div>
+</div></fieldset>
+<button class="button" type="submit">Submit for verification</button>
+</form></div></section>
+</main>
 <script th:src="@{/js/location.js}"></script>
-<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>

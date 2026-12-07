@@ -1,35 +1,53 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>Request</title></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B3123A">
+<title>Blood request — BloodLink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z' fill='%23B3123A'/%3E%3C/svg%3E">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1>Request <span th:text="${bloodRequest.id}">1</span></h1>
-<p>Hospital: <span th:text="${bloodRequest.hospital.name}">name</span></p>
-<p>Blood group: <span th:text="${bloodRequest.bloodGroup.label}">A+</span></p>
-<p>Units: <span th:text="${bloodRequest.unitsFulfilled}">0</span> / <span th:text="${bloodRequest.unitsNeeded}">1</span></p>
-<p>Urgency: <span th:text="${bloodRequest.urgency}">URGENT</span></p>
-<p>City: <span th:text="${bloodRequest.city}">city</span></p>
-<p>Area: <span th:text="${bloodRequest.area}">area</span></p>
-<p>Note: <span th:text="${bloodRequest.note}">note</span></p>
-<p>Status: <span th:text="${bloodRequest.status}">PENDING</span></p>
-<p>Created: <span th:text="${bloodRequest.createdAt}">time</span></p>
-<p>Expires: <span th:text="${bloodRequest.expiresAt}">time</span></p>
-<h2>Donations</h2>
-<ul>
-    <li th:each="donation : ${donations}">
-        <span th:text="${donation.donor.user.fullName}">donor</span>
-        <span th:text="${donation.donor.bloodGroup.label}">O-</span>
-        phone <span th:text="${donation.donor.phone}">phone</span>
-        <span th:text="${donation.status}">PLEDGED</span>
-        <form th:if="${donation.status.name() == 'PLEDGED'}"
-              th:action="@{/hospital/donations/{id}/confirm(id=${donation.id})}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <button type="submit">Confirm donation</button>
-        </form>
-    </li>
-</ul>
-<p><a th:href="@{/hospital/dashboard}">Back</a></p>
-<div th:replace="~{fragments/layout :: footer}"></div>
+<main id="main">
+<section class="page-hero"><div class="container"><div class="section-head"><div><p class="eyebrow mono" th:text="${'Request BL-' + bloodRequest.id}">Request BL-1</p>
+<h1 class="page-title"><span th:text="${bloodRequest.bloodGroup.label}">A+</span> needed.</h1>
+<p><span th:text="${bloodRequest.hospital.name}">Hospital</span> · <span th:text="${bloodRequest.area}">Area</span>, <span th:text="${bloodRequest.city}">City</span></p></div>
+<div class="badge-row"><span th:replace="~{fragments/layout :: badge(${bloodRequest.status.name()})}"></span><span th:replace="~{fragments/layout :: badge(${bloodRequest.urgency.name()})}"></span></div></div></div></section>
+
+<section class="section-tight"><div class="container"><article class="surface form-card">
+<ol class="lifecycle" aria-label="Request progress" th:if="${bloodRequest.status.name() == 'PENDING' or bloodRequest.status.name() == 'APPROVED' or bloodRequest.status.name() == 'FULFILLED'}" th:with="st=${bloodRequest.status.name()}">
+<li th:class="${st == 'PENDING'} ? 'active' : 'done'">Pending</li>
+<li th:class="${st == 'APPROVED'} ? 'active' : (${st == 'FULFILLED'} ? 'done' : '')">Approved</li>
+<li th:class="${st == 'FULFILLED'} ? 'done' : ''">Fulfilled</li></ol>
+<div class="profile-details">
+<div><span class="detail-label">Units</span><strong class="mono"><span th:text="${bloodRequest.unitsFulfilled}">0</span> of <span th:text="${bloodRequest.unitsNeeded}">2</span> fulfilled</strong></div>
+<div><span class="detail-label">Expires</span><strong class="mono" th:text="${bloodRequest.expiresAt != null} ? ${#temporals.format(bloodRequest.expiresAt, 'dd MMM yyyy, HH:mm')} : 'Starts when approved'">time</strong></div>
+<div><span class="detail-label">Alert radius</span><strong class="mono"><span th:text="${bloodRequest.urgency.radiusKm}">40</span> km</strong></div>
+<div><span class="detail-label">Pledges</span><strong class="mono" th:text="${#lists.size(donations)}">0</strong></div>
+<div><span class="detail-label">Created</span><strong class="mono" th:text="${#temporals.format(bloodRequest.createdAt, 'dd MMM yyyy, HH:mm')}">time</strong></div>
+<div th:if="${bloodRequest.note != null and !#strings.isEmpty(bloodRequest.note)}"><span class="detail-label">Note</span><strong th:text="${bloodRequest.note}">Note</strong></div>
+</div></article></div></section>
+
+<section class="section-tight"><div class="container"><div class="section-head"><div><p class="eyebrow">Private care-team view</p><h2>Pledged donors.</h2><p>Phone details are visible only here, to the hospital that made this request.</p></div></div>
+<div class="surface table-card table-wrap" th:unless="${#lists.isEmpty(donations)}"><table class="data-table"><caption class="muted">Donors who responded to this request</caption>
+<thead><tr><th scope="col">Donor</th><th scope="col">Phone</th><th scope="col">Blood group</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+<tbody><tr th:each="donation : ${donations}">
+<td data-label="Donor"><strong th:text="${donation.donor.user.fullName}">Donor</strong></td>
+<td data-label="Phone" class="mono"><span th:if="${donation.status.name() != 'CANCELLED'}" th:text="${donation.donor.phone}">phone</span><span th:if="${donation.status.name() == 'CANCELLED'}">Pledge cancelled</span></td>
+<td data-label="Blood group"><span th:replace="~{fragments/layout :: stamp(${donation.donor.bloodGroup.label}, 'small')}"></span></td>
+<td data-label="Status"><span th:replace="~{fragments/layout :: badge(${donation.status.name()})}"></span></td>
+<td data-label="Action"><form class="inline-form" th:if="${donation.status.name() == 'PLEDGED'}" th:action="@{/hospital/donations/{id}/confirm(id=${donation.id})}" method="post" data-confirm="Confirm that this donor has donated?"><button class="button success" type="submit">Confirm donation</button></form><span th:unless="${donation.status.name() == 'PLEDGED'}">—</span></td>
+</tr></tbody></table></div>
+<div class="empty-state" th:if="${#lists.isEmpty(donations)}"><p>No donors have pledged yet. Once a request is approved, matching donors nearby are alerted and their pledges appear here.</p></div>
+<div class="button-row" style="margin-top:var(--space-5)">
+<form class="inline-form" th:if="${bloodRequest.status.name() == 'PENDING' or bloodRequest.status.name() == 'APPROVED'}" th:action="@{/hospital/requests/{id}/close(id=${bloodRequest.id})}" method="post" data-confirm="Close this request? Donors will no longer be able to pledge."><button class="button danger" type="submit">Close request</button></form>
+<a class="button secondary" th:href="@{/hospital/dashboard}">Back to requests</a></div>
+</div></section>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>

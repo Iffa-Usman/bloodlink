@@ -1,13 +1,48 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>BloodLink</title></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B3123A">
+<title>BloodLink — Live emergency blood donation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z' fill='%23B3123A'/%3E%3C/svg%3E">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1>BloodLink</h1>
-<p>Donors: <span th:text="${donorCount}">0</span></p>
-<p>Open requests: <span th:text="${openCount}">0</span></p>
-<p>Completed donations: <span th:text="${donationCount}">0</span></p>
-<div th:replace="~{fragments/layout :: footer}"></div>
+<main id="main">
+<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy"><p class="eyebrow">Pakistan’s live donor network</p><h1>Minutes matter.<br><span class="text-crimson">People answer.</span></h1><p>BloodLink connects verified hospitals with eligible donors nearby—turning an urgent request into a life-saving pledge before the clock runs out.</p>
+<div class="button-row">
+<a class="button" th:if="${loggedIn}" th:href="@{/dashboard}">Go to my dashboard</a>
+<a class="button" th:unless="${loggedIn}" th:href="@{/register/donor}">Register as a donor</a>
+<a class="button secondary" th:unless="${loggedIn}" th:href="@{/login}">Log in to BloodLink</a>
+</div></div>
+<div class="hero-visual" role="img" aria-label="Example of a critical blood alert in Lahore"><svg class="ecg-hero" viewBox="0 0 760 100" fill="none" aria-hidden="true"><path class="ecg-path" d="M0 55h235l25-35 34 72 31-58 27 21h408" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg><article class="dispatch-card"><div class="dispatch-top"><span class="blood-stamp" aria-hidden="true">O-</span><span class="badge critical"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3v.1"/></svg>Critical</span></div><h3>2 units needed now</h3><p>Example alert · Gulberg, Lahore</p><div class="dispatch-meta"><span class="sample-tag">Sample</span><span>3.6 km</span></div></article></div></div>
+<div class="live-strip" aria-label="Live network statistics">
+<article class="stat-card"><span class="live-label"><span class="pulse-dot"></span>Live</span><div class="stat-value mono" th:text="${donorCount}">0</div><div class="stat-label">Registered donors</div></article>
+<article class="stat-card"><span class="live-label"><span class="pulse-dot"></span>Live</span><div class="stat-value mono" th:text="${openCount}">0</div><div class="stat-label">Open requests</div></article>
+<article class="stat-card"><span class="live-label text-teal">Total</span><div class="stat-value mono" th:text="${donationCount}">0</div><div class="stat-label">Donations completed</div></article>
+</div></div></section>
+
+<section class="section" id="how"><div class="container"><div class="section-head"><div><p class="eyebrow">A coordinated response</p><h2>From request to relief.</h2></div><p>Every alert follows a clear, verified path. Hospitals stay informed and donors always know exactly what is being asked of them.</p></div><div class="timeline">
+<article class="step"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3v.1"/></svg></div><h3>Hospital posts</h3><p>A verified care team shares blood group, units, urgency and expiry.</p></article>
+<article class="step"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></div><h3>Admin approves</h3><p>BloodLink checks the request before it reaches the donor network.</p></article>
+<article class="step"><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></div><h3>Nearby donors alerted</h3><p>Eligible donors in a safe radius receive a precise, timely alert.</p></article>
+<article class="step"><div class="step-icon"><svg class="brand-mark" viewBox="0 0 32 38" aria-hidden="true"><path d="M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z" fill="currentColor"/><path d="M8 25h5l2-5 3 10 2-5h5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Donor pledges</h3><p>The hospital confirms the donation and the request moves to fulfilled.</p></article>
+</div></div></section>
+
+<div class="ecg-divider"><svg viewBox="0 0 120 24" fill="none" aria-hidden="true"><path d="M0 12h34l6-9 9 18 8-14 7 5h56" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+
+<section class="section" id="compatibility"><div class="container"><div class="section-head"><div><p class="eyebrow">Compatibility, made clear</p><h2>Who can give to whom?</h2></div><p>Read across from the donor group to see compatible recipient groups. Final matching is always confirmed by a clinical team.</p></div>
+<div class="surface table-card compatibility-wrap"><table class="compatibility"><caption class="muted">Red-cell donation compatibility matrix</caption>
+<thead><tr><th scope="col">Donor ↓ / Recipient →</th><th scope="col" th:each="r : ${bloodGroups}" th:text="${r.label}">A+</th></tr></thead>
+<tbody><tr th:each="d : ${bloodGroups}"><th scope="row" th:text="${d.label}">A+</th>
+<td th:each="r : ${bloodGroups}" th:class="${d.canDonateTo(r)} ? 'yes' : 'no'" th:text="${d.canDonateTo(r)} ? 'Can give' : 'No'">Can give</td></tr></tbody></table></div></div></section>
+
+<section class="section-tight"><div class="container"><div class="editorial-panel"><p class="eyebrow">One registration. A lifetime of impact.</p><h2>Be the call someone hoped for.</h2><p>It takes a few minutes to join. BloodLink only alerts you when you are eligible and a verified request is nearby.</p><a class="button" th:unless="${loggedIn}" th:href="@{/register/donor}">Join the donor network</a><svg class="big-drop" viewBox="0 0 100 130" aria-hidden="true"><path d="M50 3C38 28 8 57 8 87a42 42 0 0 0 84 0C92 57 62 28 50 3Z" fill="currentColor"/></svg></div></div></section>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>

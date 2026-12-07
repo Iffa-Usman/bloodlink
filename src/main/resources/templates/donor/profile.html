@@ -1,37 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>My profile</title></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B3123A">
+<title>Edit profile — BloodLink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z' fill='%23B3123A'/%3E%3C/svg%3E">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1>My profile</h1>
-<p>Name: <span th:text="${donor.user.fullName}">name</span></p>
-<p>Email: <span th:text="${donor.user.email}">email</span></p>
-<p>Blood group: <span th:text="${donor.bloodGroup.label}">group</span> (cannot be changed here)</p>
-<form th:action="@{/donor/profile}" th:object="${form}" method="post">
-    <p>
-        <label>Phone <input type="text" th:field="*{phone}"/></label>
-        <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">error</span>
-    </p>
-    <p>
-        <label>City <input type="text" th:field="*{city}"/></label>
-        <span th:if="${#fields.hasErrors('city')}" th:errors="*{city}">error</span>
-    </p>
-    <p>
-        <label>Area <input type="text" th:field="*{area}"/></label>
-        <span th:if="${#fields.hasErrors('area')}" th:errors="*{area}">error</span>
-    </p>
-    <p>Your location is used to find the nearest donors and requests.
-        <button type="button" id="use-location">Use my current location</button>
-        <span id="location-status"></span></p>
-    <label>Latitude <input type="number" step="any" th:field="*{latitude}"/></label>
-    <p th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p>
-    <label>Longitude <input type="number" step="any" th:field="*{longitude}"/></label>
-    <p th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p>
-    <button type="submit">Save profile</button>
-</form>
-<p><a th:href="@{/donor/dashboard}">Back to dashboard</a></p>
+<main id="main">
+<section class="page-hero"><div class="container narrow"><p class="eyebrow">Donor profile</p><h1 class="page-title">Keep your radius accurate.</h1><p>Up-to-date location details help us send only relevant requests. Your phone number is shared only after a pledge, with the requesting hospital.</p></div></section>
+<section class="section-tight"><div class="container narrow">
+<form class="surface form-card" th:action="@{/donor/profile}" th:object="${form}" method="post">
+<div class="form-grid two">
+<div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" th:field="*{phone}" required minlength="7" maxlength="15" pattern="[0-9+\- ]{7,15}" autocomplete="tel" aria-describedby="phone-help phone-error"><p class="help" id="phone-help">Use 7 to 15 characters: digits, spaces, + or -.</p><p class="error-slot" id="phone-error" role="alert" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p></div>
+<div class="field"><label for="city">City</label><input id="city" type="text" th:field="*{city}" list="cities" required autocomplete="address-level2" aria-describedby="city-help city-error"><datalist id="cities"><option value="Lahore"><option value="Karachi"><option value="Islamabad"></datalist><p class="help" id="city-help">Alerts are matched using your city and location.</p><p class="error-slot" id="city-error" role="alert" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p></div>
+<div class="field"><label for="area">Area</label><input id="area" type="text" th:field="*{area}" autocomplete="address-level3" aria-describedby="area-error"><p class="error-slot" id="area-error" role="alert" th:if="${#fields.hasErrors('area')}" th:errors="*{area}"></p></div>
+<div class="field"><label for="latitude">Latitude</label><input id="latitude" type="number" th:field="*{latitude}" step="any" min="-90" max="90" inputmode="decimal" required aria-describedby="latitude-help latitude-error"><p class="help" id="latitude-help">Example: 31.4697. Between -90 and 90.</p><p class="error-slot" id="latitude-error" role="alert" th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p></div><div class="field"><label for="longitude">Longitude</label><input id="longitude" type="number" th:field="*{longitude}" step="any" min="-180" max="180" inputmode="decimal" required aria-describedby="longitude-help longitude-error"><p class="help" id="longitude-help">Example: 74.2728. Between -180 and 180.</p><p class="error-slot" id="longitude-error" role="alert" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p></div>
+<div class="field full"><div class="location-row"><button class="button secondary" type="button" id="use-location">Use my current location</button><span class="location-status" id="location-status" role="status">You can also type the numbers yourself.</span></div></div>
+</div>
+<div class="button-row"><button class="button" type="submit">Save profile changes</button><a class="button secondary" th:href="@{/donor/dashboard}">Cancel</a></div>
+</form></div></section>
+</main>
 <script th:src="@{/js/location.js}"></script>
-<div th:replace="~{fragments/layout :: footer}"></div>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>
