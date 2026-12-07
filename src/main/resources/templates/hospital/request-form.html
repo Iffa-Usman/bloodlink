@@ -1,33 +1,36 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>New request</title></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B3123A">
+<title>New blood request — BloodLink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z' fill='%23B3123A'/%3E%3C/svg%3E">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1>New blood request</h1>
-<form th:action="@{/hospital/requests}" th:object="${form}" method="post">
-    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-    <label>Blood group
-        <select th:field="*{bloodGroup}">
-            <option value="">Choose</option>
-            <option th:each="g : ${bloodGroups}" th:value="${g}" th:text="${g.label}"></option>
-        </select>
-    </label>
-    <p th:if="${#fields.hasErrors('bloodGroup')}" th:errors="*{bloodGroup}"></p>
-    <label>Units <input type="number" th:field="*{units}" min="1" max="10"/></label>
-    <p th:if="${#fields.hasErrors('units')}" th:errors="*{units}"></p>
-    <label>Urgency
-        <select th:field="*{urgency}">
-            <option value="">Choose</option>
-            <option th:each="u : ${urgencies}" th:value="${u}" th:text="${u.label}"></option>
-        </select>
-    </label>
-    <p th:if="${#fields.hasErrors('urgency')}" th:errors="*{urgency}"></p>
-    <label>Area <input type="text" th:field="*{area}"/></label>
-    <label>Note <input type="text" th:field="*{note}"/></label>
-    <p th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></p>
-    <button type="submit">Submit request</button>
-</form>
-<div th:replace="~{fragments/layout :: footer}"></div>
+<main id="main">
+<section class="page-hero"><div class="container narrow"><p class="eyebrow">New blood request</p><h1 class="page-title">Set the signal clearly.</h1><p>Accurate urgency protects donor trust. Every request is reviewed before dispatch.</p></div></section>
+<section class="section-tight"><div class="container narrow">
+<form class="surface form-card" th:action="@{/hospital/requests}" th:object="${form}" method="post">
+<fieldset class="form-section"><legend>01 / Need</legend><div class="form-grid two">
+<div class="field"><label for="bloodGroup">Blood group</label><select id="bloodGroup" th:field="*{bloodGroup}" required aria-describedby="bloodGroup-help bloodGroup-error"><option value="">Select blood group</option><option th:each="g : ${bloodGroups}" th:value="${g}" th:text="${g.label}">A+</option></select><p class="help" id="bloodGroup-help">Confirm against the hospital blood bank record.</p><p class="error-slot" id="bloodGroup-error" role="alert" th:if="${#fields.hasErrors('bloodGroup')}" th:errors="*{bloodGroup}"></p></div>
+<div class="field"><label for="units">Units needed</label><div class="stepper-input"><button type="button" data-step="-1" aria-label="Decrease units">−</button><input id="units" type="number" th:field="*{units}" min="1" max="10" required aria-describedby="units-help units-error"><button type="button" data-step="1" aria-label="Increase units">+</button></div><p class="help" id="units-help">Choose between 1 and 10 units.</p><p class="error-slot" id="units-error" role="alert" th:if="${#fields.hasErrors('units')}" th:errors="*{units}"></p></div>
+</div></fieldset>
+<fieldset class="form-section"><legend>02 / Urgency</legend>
+<div class="choice-grid"><div class="choice" th:each="u : ${urgencies}"><input type="radio" th:field="*{urgency}" th:value="${u}" required><label th:for="${#ids.prev('urgency')}"><span class="radius-ring"><span></span></span><strong th:text="${u.label}">Normal — donors within 15 km</strong>
+<small th:switch="${u.name()}"><span th:case="'NORMAL'">Planned need. Alerts reach donors within 15 km.</span><span th:case="'URGENT'">Time-sensitive need. Alerts reach donors within 40 km.</span><span th:case="'CRITICAL'">Immediate need. Alerts reach donors within 80 km.</span></small></label></div></div>
+<p class="error-slot" id="urgency-error" role="alert" th:if="${#fields.hasErrors('urgency')}" th:errors="*{urgency}"></p></fieldset>
+<fieldset class="form-section"><legend>03 / Context</legend><div class="form-grid">
+<div class="field"><label for="area">Area</label><input id="area" type="text" th:field="*{area}" aria-describedby="area-help"><p class="help" id="area-help">Neighbourhood where the blood is needed, for example Gulberg.</p></div>
+<div class="field"><label for="note">Clinical note</label><textarea id="note" th:field="*{note}" maxlength="300" aria-describedby="note-count note-error"></textarea><div class="char-count" id="note-count" data-count-for="note" data-max="300"><span th:text="${form.note != null} ? ${#strings.length(form.note)} : 0">0</span> / 300 characters</div><p class="error-slot" id="note-error" role="alert" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></p></div>
+</div></fieldset>
+<div class="button-row"><button class="button" type="submit">Submit request for approval</button><a class="button secondary" th:href="@{/hospital/dashboard}">Cancel</a></div>
+</form></div></section>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>

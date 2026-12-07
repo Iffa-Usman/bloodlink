@@ -1,35 +1,44 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head><title>Hospital dashboard</title></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#B3123A">
+<title>Hospital dashboard — BloodLink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 38'%3E%3Cpath d='M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z' fill='%23B3123A'/%3E%3C/svg%3E">
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
 <body>
-<div th:replace="~{fragments/layout :: header}"></div>
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1>Hospital dashboard</h1>
-<p>Name: <span th:text="${hospital.name}">name</span></p>
-<p>Email: <span th:text="${hospital.user.email}">email</span></p>
-<p>City: <span th:text="${hospital.city}">city</span></p>
-<p>Address: <span th:text="${hospital.address}">address</span></p>
-<p>Phone: <span th:text="${hospital.phone}">phone</span></p>
-<p>Location: <span th:text="${hospital.latitude}">-</span>, <span th:text="${hospital.longitude}">-</span>
-    <a th:href="@{/hospital/location}">Change</a></p>
-<p>Verified: <span th:text="${hospital.verified}">false</span></p>
-<p><a th:href="@{/hospital/requests/new}">New request</a></p>
-<h2>Requests</h2>
-<ul>
-    <li th:each="req : ${requests}">
-        <a th:href="@{/hospital/requests/{id}(id=${req.id})}" th:text="${req.id}">1</a>
-        <span th:text="${req.bloodGroup.label}">A+</span>
-        <span th:text="${req.unitsFulfilled}">0</span>/<span th:text="${req.unitsNeeded}">1</span>
-        <span th:text="${req.urgency}">URGENT</span>
-        <span th:text="${req.status}">PENDING</span>
-        <span th:text="${req.createdAt}">time</span>
-        <form th:if="${req.status.name() == 'PENDING' or req.status.name() == 'APPROVED'}"
-              th:action="@{/hospital/requests/{id}/close(id=${req.id})}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <button type="submit">Close</button>
-        </form>
-    </li>
-</ul>
-<div th:replace="~{fragments/layout :: footer}"></div>
+<main id="main">
+<section class="page-hero"><div class="container"><div class="section-head"><div><p class="eyebrow">Hospital dashboard</p><h1 class="page-title" th:text="${hospital.name}">Hospital</h1><p><span th:text="${hospital.address}">Address</span> · <span th:text="${hospital.city}">City</span></p></div>
+<a class="button" th:if="${hospital.verified}" th:href="@{/hospital/requests/new}">New request</a></div></div></section>
+
+<div class="container"><article class="surface form-card"><div class="section-head"><div>
+<div class="badge-row"><th:block th:if="${hospital.verified}"><span th:replace="~{fragments/layout :: badge('VERIFIED')}"></span></th:block><th:block th:unless="${hospital.verified}"><span th:replace="~{fragments/layout :: badge('PENDING')}"></span></th:block></div>
+<h2 th:if="${hospital.verified}">Ready to dispatch.</h2><h2 th:unless="${hospital.verified}">Waiting for verification.</h2>
+<p th:if="${hospital.verified}">Your facility is verified. New requests are reviewed by BloodLink administrators before donor alerts are sent.</p>
+<p th:unless="${hospital.verified}">Your hospital is waiting for admin verification. You can post blood requests as soon as an administrator verifies your account.</p></div>
+<a class="button secondary" th:href="@{/hospital/location}">Update location</a></div>
+<div class="profile-details"><div><span class="detail-label">Contact email</span><strong th:text="${hospital.user.email}">email</strong></div><div><span class="detail-label">Dispatch phone</span><strong class="mono" th:text="${hospital.phone}">phone</strong></div>
+<div><span class="detail-label">Location</span><strong class="mono"><span th:text="${hospital.latitude ?: 'not set'}">31.5</span>, <span th:text="${hospital.longitude ?: 'not set'}">74.3</span></strong></div></div></article></div>
+
+<section class="section-tight"><div class="container"><div class="section-head"><div><p class="eyebrow">Request desk</p><h2>Blood requests.</h2></div></div>
+<div class="surface table-card table-wrap" th:unless="${#lists.isEmpty(requests)}"><table class="data-table"><caption class="muted">Current and recent blood requests from your hospital</caption>
+<thead><tr><th scope="col">Request</th><th scope="col">Blood group</th><th scope="col">Units</th><th scope="col">Urgency</th><th scope="col">Status</th><th scope="col">Expires</th></tr></thead>
+<tbody><tr th:each="req : ${requests}">
+<td data-label="Request"><a th:href="@{/hospital/requests/{id}(id=${req.id})}"><strong th:text="${'BL-' + req.id}">BL-1</strong></a></td>
+<td data-label="Blood group"><span th:replace="~{fragments/layout :: stamp(${req.bloodGroup.label}, 'small')}"></span></td>
+<td data-label="Units" class="mono"><span th:text="${req.unitsFulfilled}">0</span> / <span th:text="${req.unitsNeeded}">2</span></td>
+<td data-label="Urgency"><span th:replace="~{fragments/layout :: badge(${req.urgency.name()})}"></span></td>
+<td data-label="Status"><span th:replace="~{fragments/layout :: badge(${req.status.name()})}"></span></td>
+<td data-label="Expires" class="mono" th:text="${req.expiresAt != null} ? ${#temporals.format(req.expiresAt, 'dd MMM, HH:mm')} : '—'">—</td>
+</tr></tbody></table></div>
+<div class="empty-state" th:if="${#lists.isEmpty(requests)}"><p>You have not posted any requests yet. <span th:if="${hospital.verified}">Use “New request” to ask nearby donors for blood.</span><span th:unless="${hospital.verified}">Once your hospital is verified you can post your first request.</span></p></div>
+</div></section>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
 </body>
 </html>
