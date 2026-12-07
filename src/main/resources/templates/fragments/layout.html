@@ -1,23 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Layout fragments</title></head>
 <body>
-<header th:fragment="header">
-    <p>BloodLink</p>
-    <a th:href="@{/}">Home</a>
-    <a th:if="${loggedIn}" th:href="@{/dashboard}">My dashboard</a>
-    <a th:unless="${loggedIn}" th:href="@{/login}">Login</a>
-    <a th:unless="${loggedIn}" th:href="@{/register/donor}">Register donor</a>
-    <a th:unless="${loggedIn}" th:href="@{/register/hospital}">Register hospital</a>
-    <form th:if="${loggedIn}" th:action="@{/logout}" method="post">
-        <button type="submit">Logout</button>
-    </form>
-</header>
-<div th:fragment="messages">
-    <p th:if="${success}" th:text="${success}"></p>
-    <p th:if="${error}" th:text="${error}"></p>
+
+<!-- Skip link, header and navigation. loggedIn, currentRole and unreadCount may be null on error pages. -->
+<th:block th:fragment="header">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="container header-inner">
+<a class="brand" th:href="@{/}" aria-label="BloodLink home"><svg class="brand-mark" viewBox="0 0 32 38" aria-hidden="true"><path d="M16 2C13 8 4 17 4 25a12 12 0 0 0 24 0C28 17 19 8 16 2Z" fill="currentColor"/><path d="M8 25h5l2-5 3 10 2-5h5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>BloodLink</span></a>
+<nav class="desktop-nav" aria-label="Primary">
+<a th:href="@{/}">Home</a>
+<a th:if="${loggedIn}" th:href="@{/dashboard}">My dashboard</a>
+<a th:unless="${loggedIn}" th:href="@{/login}">Login</a>
+<a th:unless="${loggedIn}" th:href="@{/register/donor}">Register donor</a>
+<a th:unless="${loggedIn}" th:href="@{/register/hospital}">Register hospital</a>
+</nav>
+<div class="header-actions">
+<a th:if="${currentRole == 'DONOR'}" class="icon-button" th:href="@{'/donor/dashboard#alerts'}" th:attr="aria-label=${(unreadCount ?: 0) + ' unread alerts'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="count" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">3</span></a>
+<form th:if="${loggedIn}" class="logout-form" th:action="@{/logout}" method="post"><button class="button secondary" type="submit">Log out</button></form>
+<details class="mobile-menu"><summary aria-label="Open navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+<nav class="menu-panel" aria-label="Mobile">
+<a th:href="@{/}">Home</a>
+<a th:if="${loggedIn}" th:href="@{/dashboard}">My dashboard</a>
+<a th:unless="${loggedIn}" th:href="@{/login}">Login</a>
+<a th:unless="${loggedIn}" th:href="@{/register/donor}">Register donor</a>
+<a th:unless="${loggedIn}" th:href="@{/register/hospital}">Register hospital</a>
+<form th:if="${loggedIn}" th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+</nav></details>
 </div>
-<footer th:fragment="footer">
-    <p>BloodLink course project</p>
-</footer>
+</div></header>
+</th:block>
+
+<!-- Flash messages (success and error) -->
+<div th:fragment="messages" class="container flash-stack" aria-live="polite">
+<div class="flash success" role="status" th:if="${success}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><div><strong>Success.</strong> <span th:text="${success}">Done.</span></div></div>
+<div class="flash error" role="alert" th:if="${error}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3v.1"/></svg><div><strong>Error.</strong> <span th:text="${error}">Something went wrong.</span></div></div>
+</div>
+
+<!-- Footer and the small script that adds confirmations and checks -->
+<th:block th:fragment="footer">
+<footer class="site-footer"><div class="container footer-inner"><strong>BloodLink course project</strong><div class="footer-ecg"><svg viewBox="0 0 120 24" fill="none" aria-hidden="true"><path d="M0 12h34l6-9 9 18 8-14 7 5h56" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div><nav class="footer-links" aria-label="Footer"><a th:href="@{/}">Home</a><a th:href="@{/#compatibility}">Compatibility</a></nav></div></footer>
+<script th:src="@{/js/app.js}"></script>
+</th:block>
+
+<!-- Status or urgency badge. Always shows the word as well as an icon and colour. Use: th:replace="~{fragments/layout :: badge(${x.name()})}" -->
+<span th:fragment="badge(value)" class="badge" th:classappend="${#strings.toLowerCase(value)}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path th:if="${' APPROVED FULFILLED COMPLETED VERIFIED '.contains(' ' + value + ' ')}" d="m5 12 4 4L19 6"/>
+<path th:if="${' REJECTED CANCELLED '.contains(' ' + value + ' ')}" d="M6 6l12 12M18 6 6 18"/>
+<th:block th:if="${value == 'EXPIRED'}"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l3 2"/></th:block>
+<path th:if="${value == 'CLOSED'}" d="M5 12h14"/>
+<th:block th:if="${' PENDING PLEDGED NORMAL URGENT CRITICAL '.contains(' ' + value + ' ')}"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3v.1"/></th:block>
+</svg><span th:text="${value}">STATUS</span></span>
+
+<!-- Blood group stamp. size is '', 'small' or 'large'. -->
+<span th:fragment="stamp(label, size)" class="blood-stamp" th:classappend="${size}" th:attr="aria-label=${'Blood group ' + label}" th:text="${label}">A+</span>
+
 </body>
 </html>
