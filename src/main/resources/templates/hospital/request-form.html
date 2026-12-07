@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>New request</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>New blood request</h1>
+<form th:action="@{/hospital/requests}" th:object="${form}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <label>Blood group
+        <select th:field="*{bloodGroup}">
+            <option value="">Choose</option>
+            <option th:each="g : ${bloodGroups}" th:value="${g}" th:text="${g.label}"></option>
+        </select>
+    </label>
+    <p th:if="${#fields.hasErrors('bloodGroup')}" th:errors="*{bloodGroup}"></p>
+    <label>Units <input type="number" th:field="*{units}" min="1" max="10"/></label>
+    <p th:if="${#fields.hasErrors('units')}" th:errors="*{units}"></p>
+    <label>Urgency
+        <select th:field="*{urgency}">
+            <option value="">Choose</option>
+            <option th:each="u : ${urgencies}" th:value="${u}" th:text="${u.label}"></option>
+        </select>
+    </label>
+    <p th:if="${#fields.hasErrors('urgency')}" th:errors="*{urgency}"></p>
+    <label>Area <input type="text" th:field="*{area}"/></label>
+    <label>Note <input type="text" th:field="*{note}"/></label>
+    <p th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></p>
+    <button type="submit">Submit request</button>
+</form>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

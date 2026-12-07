@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Admin dashboard</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>Admin dashboard</h1>
+<p>Donors: <span th:text="${donorCount}">0</span></p>
+<p>Approved requests: <span th:text="${approvedCount}">0</span></p>
+<p>Fulfilled requests: <span th:text="${fulfilledCount}">0</span></p>
+<p>Completed donations: <span th:text="${completedDonations}">0</span></p>
+<h2>Donors by blood group</h2>
+<ul>
+    <li th:each="entry : ${donorsByGroup}">
+        <span th:text="${entry.key.label}">A+</span>: <span th:text="${entry.value}">0</span>
+    </li>
+</ul>
+<h2>Hospitals waiting for verification</h2>
+<ul>
+    <li th:each="hospital : ${pendingHospitals}">
+        <span th:text="${hospital.name}">name</span>
+        <span th:text="${hospital.city}">city</span>
+        <span th:text="${hospital.user.email}">email</span>
+        <form th:action="@{/admin/hospitals/{id}/verify(id=${hospital.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Verify</button>
+        </form>
+    </li>
+</ul>
+<h2>Pending requests</h2>
+<ul>
+    <li th:each="req : ${pendingRequests}">
+        <span th:text="${req.id}">1</span>
+        <span th:text="${req.hospital.name}">hospital</span>
+        <span th:text="${req.bloodGroup.label}">A+</span>
+        <span th:text="${req.unitsNeeded}">1</span>
+        <span th:text="${req.city}">city</span>
+        <span th:text="${req.createdAt}">time</span>
+        <form th:action="@{/admin/requests/{id}/approve(id=${req.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Approve</button>
+        </form>
+        <form th:action="@{/admin/requests/{id}/reject(id=${req.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Reject</button>
+        </form>
+    </li>
+</ul>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Hospital location</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>Hospital location</h1>
+<p th:text="${hospital.name}">Hospital</p>
+<p>Requests are searched around this point. Open requests move to the new point when you save.</p>
+<form th:action="@{/hospital/location}" th:object="${form}" method="post">
+    <p>Your location is used to find the nearest donors and requests.
+        <button type="button" id="use-location">Use my current location</button>
+        <span id="location-status"></span></p>
+    <label>Latitude <input type="number" step="any" th:field="*{latitude}"/></label>
+    <p th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p>
+    <label>Longitude <input type="number" step="any" th:field="*{longitude}"/></label>
+    <p th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p>
+    <button type="submit">Save location</button>
+</form>
+<p><a th:href="@{/hospital/dashboard}">Back to dashboard</a></p>
+<script th:src="@{/js/location.js}"></script>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

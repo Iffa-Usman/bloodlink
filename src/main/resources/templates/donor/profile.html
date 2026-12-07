@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>My profile</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>My profile</h1>
+<p>Name: <span th:text="${donor.user.fullName}">name</span></p>
+<p>Email: <span th:text="${donor.user.email}">email</span></p>
+<p>Blood group: <span th:text="${donor.bloodGroup.label}">group</span> (cannot be changed here)</p>
+<form th:action="@{/donor/profile}" th:object="${form}" method="post">
+    <p>
+        <label>Phone <input type="text" th:field="*{phone}"/></label>
+        <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">error</span>
+    </p>
+    <p>
+        <label>City <input type="text" th:field="*{city}"/></label>
+        <span th:if="${#fields.hasErrors('city')}" th:errors="*{city}">error</span>
+    </p>
+    <p>
+        <label>Area <input type="text" th:field="*{area}"/></label>
+        <span th:if="${#fields.hasErrors('area')}" th:errors="*{area}">error</span>
+    </p>
+    <p>Your location is used to find the nearest donors and requests.
+        <button type="button" id="use-location">Use my current location</button>
+        <span id="location-status"></span></p>
+    <label>Latitude <input type="number" step="any" th:field="*{latitude}"/></label>
+    <p th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p>
+    <label>Longitude <input type="number" step="any" th:field="*{longitude}"/></label>
+    <p th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p>
+    <button type="submit">Save profile</button>
+</form>
+<p><a th:href="@{/donor/dashboard}">Back to dashboard</a></p>
+<script th:src="@{/js/location.js}"></script>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

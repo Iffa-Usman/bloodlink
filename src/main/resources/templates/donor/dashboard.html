@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Donor dashboard</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>Donor dashboard</h1>
+<p><a th:href="@{/donor/profile}">Edit profile</a> | Unread alerts: <span th:text="${unreadCount}">0</span></p>
+<p>Name: <span th:text="${donor.user.fullName}">name</span></p>
+<p>Email: <span th:text="${donor.user.email}">email</span></p>
+<p>Blood group: <span th:text="${donor.bloodGroup.label}">group</span></p>
+<p>City: <span th:text="${donor.city}">city</span></p>
+<p>Area: <span th:text="${donor.area}">area</span></p>
+<p>Phone: <span th:text="${donor.phone}">phone</span></p>
+<p>Available: <span th:text="${donor.available}">false</span></p>
+<p>Eligible: <span th:text="${eligible}">false</span></p>
+<p>Next eligible: <span th:text="${nextEligible}">none</span></p>
+<p>Last donation: <span th:text="${donor.lastDonationDate}">none</span></p>
+<form th:action="@{/donor/availability}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <button type="submit">Toggle availability</button>
+</form>
+
+<h2>Open requests</h2>
+<ul>
+    <li th:each="req : ${openRequests}">
+        <span th:text="${req.bloodGroup.label}">A+</span>
+        <span th:text="${req.unitsNeeded}">1</span> units,
+        urgency <span th:text="${req.urgency}">URGENT</span>,
+        <span th:text="${req.city}">city</span>
+        <span th:text="${req.area}">area</span>,
+        hospital <span th:text="${req.hospital.name}">hospital</span>,
+        expires <span th:text="${req.expiresAt}">time</span>
+        <span th:if="${req.distanceKm != null}">, about <span th:text="${#numbers.formatDecimal(req.distanceKm, 1, 1)}">0</span> km away</span>
+        <form th:action="@{/donor/pledge/{id}(id=${req.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Pledge</button>
+        </form>
+    </li>
+</ul>
+
+<h2>Notifications</h2>
+<form th:action="@{/donor/notifications/read}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <button type="submit">Mark all seen</button>
+</form>
+<ul>
+    <li th:each="note : ${notifications}">
+        <span th:text="${note.message}">message</span>
+        <span th:text="${note.createdAt}">time</span>
+        seen: <span th:text="${note.seen}">false</span>
+    </li>
+</ul>
+
+<h2>Donation history</h2>
+<ul>
+    <li th:each="donation : ${donations}">
+        <span th:text="${donation.status}">PLEDGED</span>
+        request <span th:text="${donation.request.bloodGroup.label}">A+</span>
+        at <span th:text="${donation.request.hospital.name}">hospital</span>
+        pledged <span th:text="${donation.pledgedAt}">time</span>
+        completed <span th:text="${donation.completedOn}">date</span>
+        <form th:if="${donation.status.name() == 'PLEDGED'}"
+              th:action="@{/donor/pledges/{id}/cancel(id=${donation.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Cancel pledge</button>
+        </form>
+    </li>
+</ul>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

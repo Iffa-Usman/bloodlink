@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>BloodLink</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>BloodLink</h1>
+<p>Donors: <span th:text="${donorCount}">0</span></p>
+<p>Open requests: <span th:text="${openCount}">0</span></p>
+<p>Completed donations: <span th:text="${donationCount}">0</span></p>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

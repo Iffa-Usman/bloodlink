@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <p>BloodLink</p>
+    <a th:href="@{/}">Home</a>
+    <a th:if="${loggedIn}" th:href="@{/dashboard}">My dashboard</a>
+    <a th:unless="${loggedIn}" th:href="@{/login}">Login</a>
+    <a th:unless="${loggedIn}" th:href="@{/register/donor}">Register donor</a>
+    <a th:unless="${loggedIn}" th:href="@{/register/hospital}">Register hospital</a>
+    <form th:if="${loggedIn}" th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</header>
+<div th:fragment="messages">
+    <p th:if="${success}" th:text="${success}"></p>
+    <p th:if="${error}" th:text="${error}"></p>
+</div>
+<footer th:fragment="footer">
+    <p>BloodLink course project</p>
+</footer>
+</body>
+</html>

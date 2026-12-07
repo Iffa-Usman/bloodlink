@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Register hospital</title></head>
+<body>
+<div th:replace="~{fragments/layout :: header}"></div>
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1>Register a hospital</h1>
+<form th:action="@{/register/hospital}" th:object="${form}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <label>Hospital name <input type="text" th:field="*{hospitalName}"/></label>
+    <p th:if="${#fields.hasErrors('hospitalName')}" th:errors="*{hospitalName}"></p>
+    <label>Address <input type="text" th:field="*{address}"/></label>
+    <p th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></p>
+    <label>City <input type="text" th:field="*{city}"/></label>
+    <p th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p>
+    <label>Phone <input type="text" th:field="*{phone}"/></label>
+    <p th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+    <label>Contact name <input type="text" th:field="*{fullName}"/></label>
+    <p th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+    <label>Email <input type="text" th:field="*{email}"/></label>
+    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <label>Password <input type="password" th:field="*{password}"/></label>
+    <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+    <p>Your location is used to find the nearest donors and requests.
+        <button type="button" id="use-location">Use my current location</button>
+        <span id="location-status"></span></p>
+    <label>Latitude <input type="number" step="any" th:field="*{latitude}"/></label>
+    <p th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></p>
+    <label>Longitude <input type="number" step="any" th:field="*{longitude}"/></label>
+    <p th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></p>
+    <button type="submit">Create hospital account</button>
+</form>
+<script th:src="@{/js/location.js}"></script>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
