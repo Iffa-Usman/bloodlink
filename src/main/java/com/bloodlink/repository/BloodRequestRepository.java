@@ -105,8 +105,23 @@ public class BloodRequestRepository {
                 RequestStatus.EXPIRED.name(), RequestStatus.APPROVED.name(), java.sql.Timestamp.valueOf(now));
     }
 
-    public void updateUnitsFulfilled(long requestId, int unitsFulfilled) {
-        jdbc.update("UPDATE blood_requests SET units_fulfilled = ? WHERE id = ?", unitsFulfilled, requestId);
+    public boolean incrementUnitsFulfilled(long requestId) {
+        int updated = jdbc.update("""
+                UPDATE blood_requests
+                SET units_fulfilled = units_fulfilled + 1,
+                    status = CASE
+                        WHEN units_fulfilled + 1 >= units_needed THEN ?
+                        ELSE status
+                    END
+                WHERE id = ?
+                  AND status = ?
+                  AND units_fulfilled < units_needed
+                """,
+                RequestStatus.FULFILLED.name(),
+                requestId,
+                RequestStatus.APPROVED.name());
+    
+        return updated == 1;
     }
 
     public long countByStatus(RequestStatus status) {

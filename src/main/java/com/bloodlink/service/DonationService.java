@@ -159,13 +159,16 @@ public class DonationService {
         }
 
         LocalDate today = LocalDate.now();
-        donations.markCompleted(donation.getId(), today);
-        donors.updateLastDonationDate(donation.getDonorId(), today);
-        int fulfilled = request.getUnitsFulfilled() + 1;
-        requests.updateUnitsFulfilled(request.getId(), fulfilled);
-        if (fulfilled >= request.getUnitsNeeded()) {
-            requests.updateStatus(request.getId(), RequestStatus.FULFILLED);
-        }
+
+if (!donations.markCompleted(donation.getId(), today)) {
+    throw new BusinessRuleException("This donation has already been confirmed or is no longer available.");
+}
+
+if (!requests.incrementUnitsFulfilled(request.getId())) {
+    throw new BusinessRuleException("This request has already been fulfilled or is no longer available.");
+}
+
+donors.updateLastDonationDate(donation.getDonorId(), today);
         log.info("Hospital {} confirmed donation {}", hospital.getId(), donation.getId());
         return request.getId();
     }

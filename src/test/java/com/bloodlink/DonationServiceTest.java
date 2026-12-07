@@ -189,14 +189,15 @@ class DonationServiceTest {
     void confirmUpdatesTheDonorDateAndFulfilsTheRequest() {
         Donation donation = pledgedDonation(8L, 0, 1);
         when(donationRepository.findById(7L)).thenReturn(Optional.of(donation));
-
+        when(donationRepository.markCompleted(7L, LocalDate.now())).thenReturn(true);
+        when(requestRepository.incrementUnitsFulfilled(4L)).thenReturn(true);
+    
         Long requestId = service.confirm(hospital(8L), 7L);
-
+    
         assertEquals(4L, requestId);
         verify(donationRepository).markCompleted(7L, LocalDate.now());
+        verify(requestRepository).incrementUnitsFulfilled(4L);
         verify(donorRepository).updateLastDonationDate(3L, LocalDate.now());
-        verify(requestRepository).updateUnitsFulfilled(4L, 1);
-        verify(requestRepository).updateStatus(4L, RequestStatus.FULFILLED);
     }
 
     @Test

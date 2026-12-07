@@ -87,9 +87,18 @@ public class DonationRepository {
         return jdbc.query(SELECT + " WHERE dn.request_id = ? ORDER BY dn.pledged_at", this::mapDonation, requestId);
     }
 
-    public void markCompleted(long donationId, LocalDate completedOn) {
-        jdbc.update("UPDATE donations SET status = ?, completed_on = ? WHERE id = ?",
-                DonationStatus.COMPLETED.name(), java.sql.Date.valueOf(completedOn), donationId);
+    public boolean markCompleted(long donationId, LocalDate completedOn) {
+        int updated = jdbc.update("""
+                UPDATE donations
+                SET status = ?, completed_on = ?
+                WHERE id = ? AND status = ?
+                """,
+                DonationStatus.COMPLETED.name(),
+                java.sql.Date.valueOf(completedOn),
+                donationId,
+                DonationStatus.PLEDGED.name());
+    
+        return updated == 1;
     }
 
     /** Brings a cancelled pledge back to PLEDGED with a fresh pledge time. */
